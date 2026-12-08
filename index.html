@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سعراتي</title>
+<meta name="theme-color" content="#257de0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">🔥</span><span data-i18n="appName">سعراتي</span></div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-view="dashboard" data-i18n="tabDashboard">الداشبورد</button>
+    <button class="tab" data-view="history" data-i18n="tabHistory">السجل</button>
+    <button class="tab" data-view="settings" data-i18n="tabSettings">الإعدادات</button>
+  </nav>
+  <button id="langToggle" class="ghost small" aria-label="Language">EN</button>
+</header>
+
+<main>
+  <!-- ===== Dashboard ===== -->
+  <section id="view-dashboard" class="view active">
+    <div class="daybar">
+      <button class="ghost icon" id="prevDay" aria-label="prev">›</button>
+      <div class="daylabel">
+        <div id="dayTitle" class="daytitle"></div>
+        <input type="date" id="datePicker">
+      </div>
+      <button class="ghost icon" id="nextDay" aria-label="next">‹</button>
+      <button class="ghost small" id="todayBtn" data-i18n="today">اليوم</button>
+    </div>
+
+    <div class="hero card">
+      <div class="ring-wrap">
+        <svg id="ring" viewBox="0 0 200 200" class="ring"></svg>
+        <div class="ring-center">
+          <div id="ringValue" class="ring-value">0</div>
+          <div id="ringLabel" class="ring-label"></div>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi k-eat"><div class="kpi-ico">🍽️</div><div><div class="kpi-num" id="kEaten">0</div><div class="kpi-lbl" data-i18n="eaten">أكلت</div></div></div>
+        <div class="kpi k-burn"><div class="kpi-ico">🏃</div><div><div class="kpi-num" id="kBurned">0</div><div class="kpi-lbl" data-i18n="burned">حرقت</div></div></div>
+        <div class="kpi k-net"><div class="kpi-ico">⚖️</div><div><div class="kpi-num" id="kNet">0</div><div class="kpi-lbl" data-i18n="net">الصافي</div></div></div>
+        <div class="kpi k-goal"><div class="kpi-ico">🎯</div><div><div class="kpi-num" id="kGoal">0</div><div class="kpi-lbl" data-i18n="goal">هدفك اليومي</div></div></div>
+      </div>
+      <div id="dayStatus" class="status-pill"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i18n="addFood">➕ أضف أكل</h2>
+        <form id="foodForm" class="entry-form">
+          <input list="foodList" id="foodName" required data-i18n-ph="foodNamePh" placeholder="وش أكلت؟ (مثال: كبسة دجاج)">
+          <datalist id="foodList"></datalist>
+          <div class="row">
+            <input type="number" id="foodCal" min="0" step="1" required data-i18n-ph="caloriesPh" placeholder="السعرات">
+            <input type="number" id="foodQty" min="0.25" step="0.25" value="1" title="الكمية">
+            <select id="foodMeal"></select>
+          </div>
+          <button class="primary" type="submit" data-i18n="add">أضف</button>
+        </form>
+        <div class="chips" id="foodChips"></div>
+      </div>
+
+      <div class="card">
+        <h2 data-i18n="addActivity">➕ أضف نشاط</h2>
+        <form id="actForm" class="entry-form">
+          <input list="actList" id="actName" required data-i18n-ph="actNamePh" placeholder="وش سويت؟ (مثال: مشي)">
+          <datalist id="actList"></datalist>
+          <div class="row">
+            <input type="number" id="actMin" min="1" step="1" data-i18n-ph="minutesPh" placeholder="الدقائق">
+            <input type="number" id="actCal" min="0" step="1" required data-i18n-ph="burnedPh" placeholder="السعرات المحروقة">
+          </div>
+          <button class="primary burn" type="submit" data-i18n="add">أضف</button>
+        </form>
+        <div class="chips" id="actChips"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i18n="byMeal">توزيع الأكل حسب الوجبة</h2>
+        <div id="mealBar" class="stackbar"></div>
+        <div id="mealLegend" class="legend"></div>
+      </div>
+      <div class="card">
+        <h2 data-i18n="last7">آخر ٧ أيام</h2>
+        <div id="weekChart" class="chart"></div>
+        <div class="legend">
+          <span><i class="sw" style="background:var(--eat)"></i><span data-i18n="eaten">أكلت</span></span>
+          <span><i class="sw" style="background:var(--burn)"></i><span data-i18n="burned">حرقت</span></span>
+          <span><i class="sw line"></i><span data-i18n="goal">هدفك اليومي</span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2 data-i18n="foodLog">🍽️ أكل اليوم</h2>
+        <ul id="foodItems" class="items"></ul>
+      </div>
+      <div class="card">
+        <h2 data-i18n="actLog">🏃 نشاط اليوم</h2>
+        <ul id="actItems" class="items"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== History ===== -->
+  <section id="view-history" class="view">
+    <div class="card">
+      <div class="cal-head">
+        <button class="ghost icon" id="prevMonth">›</button>
+        <h2 id="monthTitle"></h2>
+        <button class="ghost icon" id="nextMonth">‹</button>
+      </div>
+      <div id="calendar" class="calendar"></div>
+      <div class="legend">
+        <span><i class="sw" style="background:var(--good)"></i><span data-i18n="stGood">ضمن الهدف</span> ✅</span>
+        <span><i class="sw" style="background:var(--warn)"></i><span data-i18n="stWarn">فوق الهدف بشوي</span> ⚠️</span>
+        <span><i class="sw" style="background:var(--bad)"></i><span data-i18n="stBad">فوق الهدف</span> ⛔</span>
+        <span><i class="sw" style="background:var(--empty)"></i><span data-i18n="stEmpty">ما فيه تسجيل</span></span>
+      </div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="monthSummary">ملخص الشهر</h2>
+      <div id="monthStats" class="kpis small"></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="allDays">كل الأيام</h2>
+      <ul id="dayList" class="daylist"></ul>
+    </div>
+  </section>
+
+  <!-- ===== Settings ===== -->
+  <section id="view-settings" class="view">
+    <div class="card">
+      <h2 data-i18n="goals">أهدافك</h2>
+      <label><span data-i18n="calGoal">هدف السعرات اليومي (الصافي)</span>
+        <input type="number" id="goalCal" min="500" step="50"></label>
+      <label><span data-i18n="burnGoal">هدف الحرق اليومي</span>
+        <input type="number" id="goalBurn" min="0" step="50"></label>
+      <button class="primary" id="saveGoals" data-i18n="save">حفظ</button>
+      <p class="muted" data-i18n="goalHint">الصافي = اللي أكلته − اللي حرقته. اليوم يصير أخضر إذا الصافي ضمن هدفك.</p>
+    </div>
+    <div class="card">
+      <h2 data-i18n="data">بياناتك</h2>
+      <p class="muted" data-i18n="dataHint">البيانات محفوظة في هذا المتصفح فقط. خذ نسخة احتياطية من وقت لوقت عشان ما تضيع.</p>
+      <div class="row">
+        <button class="ghost" id="exportBtn" data-i18n="export">تصدير نسخة احتياطية</button>
+        <label class="ghost filebtn"><span data-i18n="import">استيراد</span><input type="file" id="importFile" accept="application/json" hidden></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="tooltip" class="tooltip" hidden></div>
+<div id="toast" class="toast" hidden></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
